@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity 授權核准</title>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --bg: #0f172a;
+        }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            animation: slideUp 0.5s ease-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--primary); }
+        p { color: #94a3b8; margin-bottom: 2rem; line-height: 1.5; }
+        .details {
+            background: rgba(0,0,0,0.2);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 2rem;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        .btn-group { display: flex; gap: 1rem; }
+        button {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-approve { background: var(--success); color: white; }
+        .btn-deny { background: rgba(255,255,255,0.1); color: #f1f5f9; }
+        button:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        button:active { transform: translateY(0); }
+        .status-msg { margin-top: 1rem; display: none; }
+    </style>
+</head>
+<body>
+    <div class="card" id="app">
+        <h1>🐜 Ant-Line 授權</h1>
+        <p>工作站正在請求您的授權...</p>
+        <div class="details" id="details">讀取中...</div>
+        <div class="btn-group">
+            <button class="btn-deny" onclick="respond('denied')">拒絕</button>
+            <button class="btn-approve" onclick="respond('approved')">核准執行</button>
+        </div>
+        
+        <!-- 新增聊天區域 -->
+        <div class="chat-container">
+            <div class="chat-header">與 Antigravity 對話</div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="msg bot">你好！我是 Antigravity。有什麼我可以幫你的嗎？或者你可以直接在 LINE 這裡回覆我也行。</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="輸入訊息..." onkeypress="if(event.key === 'Enter') sendMessage()">
+                <button onclick="sendMessage()">傳送</button>
+            </div>
+        </div>
+        
+        <div id="status" class="status-msg"></div>
+    </div>
+
+    <style>
+        /* 新增聊天樣式 */
+        .chat-container {
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 1.5rem;
+            text-align: left;
+        }
+        .chat-header {
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+        .chat-messages {
+            height: 150px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.2);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .msg {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            max-width: 80%;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+        .msg.bot { background: rgba(99, 102, 241, 0.2); color: #e2e8f0; align-self: flex-start; }
+        .msg.user { background: var(--primary); color: white; align-self: flex-end; }
+        .chat-input-area { display: flex; gap: 0.5rem; }
+        .chat-input-area input {
+            flex: 1;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.4rem;
+            outline: none;
+        }
+        .chat-input-area button {
+            width: auto;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+    </style>
+
+    <script>
+        // Firebase 配置 (從 tarot-ai-new/src/lib/firebase.ts 複製)
+        const firebaseConfig = {
+            apiKey: "AIzaSyCuYwfRPpQ9-jM706YbqZ4lHjVXiPH4sMc",
+            authDomain: "tarot-ai-284ad.firebaseapp.com",
+            projectId: "tarot-ai-284ad",
+            storageBucket: "tarot-ai-284ad.appspot.com",
+            messagingSenderId: "310519663391558975",
+            appId: "1:310519663391558975:web:tarot-ai-284ad"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const reqId = urlParams.get('id');
+
+        // 監聽聊天訊息
+        db.collection('messages').orderBy('createdAt', 'desc').limit(10).onSnapshot((snap) => {
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = '';
+            snap.docs.reverse().forEach(doc => {
+                const data = doc.data();
+                const div = document.createElement('div');
+                div.className = `msg ${data.userId ? 'user' : 'bot'}`;
+                div.innerText = data.text;
+                container.appendChild(div);
+            });
+            container.scrollTop = container.scrollHeight;
+        });
+
+        if (!reqId) {
+            document.getElementById('details').innerText = "提示：目前為純聊天模式 (無請求 ID)";
+            document.querySelector('.btn-group').style.display = 'none';
+        } else {
+            // 讀取請求內容
+            db.collection('approvals').doc(reqId).onSnapshot((doc) => {
+                const data = doc.data();
+                if (data) {
+                    document.getElementById('details').innerText = `任務：${data.task}\n描述：${data.detail}`;
+                    if (data.status !== 'pending') {
+                        showDone(data.status);
+                    }
+                }
+            });
+        }
+
+        async function respond(status) {
+            try {
+                await db.collection('approvals').doc(reqId).update({
+                    status: status,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } catch (err) {
+                alert("更新失敗: " + err.message);
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            await db.collection('messages').add({
+                text: text,
+                userId: 'web-user',
+                status: 'pending',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            input.value = '';
+        }
+
+        function showDone(status) {
+            // 保留聊天區域，只更新按鈕區
+            const btnGroup = document.querySelector('.btn-group');
+            const details = document.getElementById('details');
+            details.innerHTML = `<h2 style="color: ${status === 'approved' ? 'var(--success)' : 'var(--danger)'}">${status === 'approved' ? '✅ 已核准' : '❌ 已拒絕'}</h2>`;
+            btnGroup.innerHTML = '<p style="font-size: 0.8rem; opacity: 0.7;">視窗可保留進行對話，工作站已收到授權訊號。</p>';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+@import "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --navy-900: #050d1a;
+  --navy-800: #0a1628;
+  --navy-700: #0f1f38;
+  --navy-600: #1a2744;
+  --navy-500: #243356;
+  --gold-400: #d4b87c;
+  --gold-500: #c9a96e;
+  --gold-600: #b8955a;
+  --gold-700: #a07d45;
+  --gold-glow: #c9a96e4d;
+  --text-primary: #f5f0e8;
+  --text-secondary: #b8b0a4;
+  --text-muted: #7a7268;
+  --background: var(--navy-900);
+  --foreground: var(--text-primary);
+  --font-cinzel: 'Cinzel', serif;
+}
+
+body {
+  background: var(--navy-900);
+  color: var(--text-primary);
+  font-family: 'Noto Serif TC', serif;
+  overflow-x: hidden;
+}
+
+/* ===== Glow Effects ===== */
+.gold-glow { box-shadow: 0 0 20px #c9a96e26, 0 0 60px #c9a96e0d; }
+.gold-glow-strong { box-shadow: 0 0 30px #c9a96e4d, 0 0 80px #c9a96e1a, inset 0 0 30px #c9a96e0d; }
+.gold-text-glow { text-shadow: 0 0 20px #c9a96e66, 0 0 40px #c9a96e33; }
+.shadow-gold-glow { box-shadow: 0 0 25px rgba(201, 169, 110, 0.4), 0 0 50px rgba(201, 169, 110, 0.1); }
+
+/* ===== Tarot Card ===== */
+.tarot-card {
+  background: linear-gradient(135deg, var(--navy-700) 0%, var(--navy-800) 100%);
+  border: 2px solid var(--gold-600);
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.tarot-card::before {
+  content: "";
+  pointer-events: none;
+  border: 1px solid #c9a96e4d;
+  border-radius: 8px;
+  position: absolute;
+  inset: 4px;
+}
+.tarot-card::after {
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(#c9a96e14 0%, #0000 60%);
+  width: 200%; height: 200%;
+  position: absolute;
+  top: -50%; left: -50%;
+}
+
+/* ===== Glass Panel ===== */
+.glass-panel {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: #0a1628b3;
+  border: 1px solid #c9a96e33;
+  border-radius: 16px;
+}
+.glass-panel-gold {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: #c9a96e0d;
+  border: 1px solid #c9a96e4d;
+  border-radius: 16px;
+  box-shadow: inset 0 0 20px #c9a96e1a;
+}
+.interpretation-text {
+  font-family: 'Noto Serif TC', serif;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  position: relative;
+  padding-left: 1rem;
+  border-left: 2px solid var(--gold-700);
+  background: linear-gradient(90deg, #c9a96e08 0%, transparent 100%);
+}
+
+/* ===== Buttons ===== */
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold-500) 0%, var(--gold-700) 100%);
+  color: var(--navy-900);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 32px;
+  font-family: 'Noto Serif TC', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-gold::before {
+  content: "";
+  background: linear-gradient(90deg, #0000, #fff3, #0000);
+  width: 100%; height: 100%;
+  transition: left 0.5s;
+  position: absolute;
+  top: 0; left: -100%;
+}
+.btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 25px #c9a96e59; }
+.btn-gold:hover::before { left: 100%; }
+
+.btn-outline-gold {
+  color: var(--gold-500);
+  border: 1.5px solid var(--gold-500);
+  cursor: pointer;
+  background: transparent;
+  border-radius: 12px;
+  padding: 12px 28px;
+  font-family: 'Noto Serif TC', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+.btn-outline-gold:hover { background: #c9a96e1a; transform: translateY(-2px); box-shadow: 0 4px 15px #c9a96e33; }
+
+/* ===== Progress ===== */
+.progress-track { background: #c9a96e1a; border-radius: 999px; height: 8px; overflow: hidden; }
+.progress-fill { background: linear-gradient(90deg, var(--gold-600), var(--gold-400)); border-radius: 999px; height: 100%; transition: width 0.6s; }
+
+/* ===== Ornament Divider ===== */
+.ornament-divider {
+  color: var(--gold-600);
+  letter-spacing: 0.3em;
+  opacity: 0.6;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.75rem;
+  display: flex;
+}
+.ornament-divider::before, .ornament-divider::after {
+  content: "";
+  background: linear-gradient(90deg, transparent, var(--gold-600), transparent);
+  flex: 1;
+  height: 1px;
+}
+
+/* ===== Content locked ===== */
+.content-locked { filter: blur(8px); user-select: none; pointer-events: none; position: relative; }
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--navy-900); }
+::-webkit-scrollbar-thumb { background: var(--navy-600); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold-700); }
+
+/* ===== Keyframes ===== */
+@keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes spin-slow { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+@keyframes shimmer { 0% { background-position: -200%; } 100% { background-position: 200%; } }
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 20px #c9a96e33; }
+  50% { box-shadow: 0 0 40px #c9a96e66, 0 0 80px #c9a96e1a; }
+}
+@keyframes card-flip {
+  0% { transform: perspective(1000px) rotateY(180deg) scale(0.8); }
+  60% { transform: perspective(1000px) rotateY(0) scale(1.05); }
+  100% { transform: perspective(1000px) rotateY(0) scale(1); }
+}
+
+.animate-twinkle { animation: twinkle 3s ease-in-out infinite; }
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-spin-slow { animation: spin-slow 20s linear infinite; }
+.animate-shimmer { background-size: 200%; animation: shimmer 3s linear infinite; }
+.animate-pulse-gold { animation: pulse-gold 3s ease-in-out infinite; }
+.animate-card-flip { animation: card-flip 0.8s ease-out forwards; }

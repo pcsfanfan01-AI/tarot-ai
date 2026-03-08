@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /approvals/{reqId} {
+      allow read, write: if true;
+    }
+    match /messages/{docId} {
+      allow read, write: if true;
+    }
+    match /archetypes/{docId} {
+      allow read, write: if true;
+    }
+    match /config/line {
+      allow read: if false; // 禁止前端讀取 LINE Secrets
+    }
+  }
+}
